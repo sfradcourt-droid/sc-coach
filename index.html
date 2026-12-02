@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Coach — Simon</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#1b1b18; --mute:#74716a; --line:#e6e2d9;
+  --acc:#e4572e; --acc-ink:#fff; --ok:#2e7d4f; --warn:#c7881a; --bad:#c23b3b;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:max(16px,env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+h1{font-size:28px;letter-spacing:-.02em;margin:8px 0 2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 4px 10px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#eee9de;color:var(--mute)}
+.badge.long,.badge.race{background:#fde6dd;color:var(--acc)}
+.badge.rest{background:#e4f0e8;color:var(--ok)}
+.title{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:10px 0 12px}
+.stats{display:flex;gap:10px;margin:0 0 14px}
+.stat{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;letter-spacing:-.01em}
+.stat span{font-size:12px;color:var(--mute)}
+.details{margin:0 0 12px;color:#3d3b36}
+.note{border-left:3px solid var(--acc);padding:2px 0 2px 12px;color:#3d3b36;margin:12px 0 0}
+.note small{display:block;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px;margin-bottom:2px}
+.q{margin:18px 0 0}
+.q label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.q label em{font-style:normal;color:var(--mute);font-weight:500;font-size:14px}
+.scale{display:grid;gap:6px}
+.scale button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 0;font:inherit;font-weight:600;cursor:pointer}
+.scale button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scale.pain button.on{background:var(--acc);border-color:var(--acc)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;background:var(--acc);color:var(--acc-ink);cursor:pointer;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);margin-top:10px;font-weight:600}
+.btn:disabled{opacity:.5}
+.day{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.day:last-child{border-bottom:0}
+.day .d{width:44px;text-align:center;line-height:1.1}
+.day .d b{display:block;font-size:20px}
+.day .d span{font-size:11px;color:var(--mute);text-transform:uppercase}
+.day .t{flex:1}
+.day .t b{display:block}
+.day .t small{color:var(--mute)}
+.day.today{background:#fff7f3}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.chip.done{background:#e4f0e8;color:var(--ok)}
+.chip.skipped{background:#f3e3e3;color:var(--bad)}
+.chip.planned{background:#eee9de;color:var(--mute)}
+.stat-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{background:var(--bg);border-radius:99px;padding:4px 10px;font-size:13px}
+.pill.alert{background:#fde6dd;color:var(--acc);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:8px;justify-content:center}
+nav button{flex:1;max-width:240px;border:0;background:none;padding:10px;border-radius:12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+nav button.on{background:var(--ink);color:#fff}
+.err{color:var(--bad);margin-top:10px;font-weight:600}
+.center{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.hidden{display:none}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" class="hidden">
+  <button data-tab="today" class="on">Aujourd’hui</button>
+  <button data-tab="week">Planning</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL = "https://nrjaukeusmkyzfirxdil.supabase.co";
+const SB_KEY = "sb_publishable_bgUhgwRxONjyT-LrO_MllA_BtNmsSKb";
+const LS_PASS = "coach_pass";
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+let state = { plan: [], checkins: [], tab: "today", day: null, loaded: false };
+
+const pad = n => String(n).padStart(2, "0");
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => fmt(new Date());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const DAYS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const DAYS_S = ["dim","lun","mar","mer","jeu","ven","sam"];
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const KIND = { run:"Footing", long:"Sortie longue", rest:"Repos", gym:"Renfo", race:"Objectif", other:"Séance" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method:"POST",
+    headers:{ apikey:SB_KEY, Authorization:`Bearer ${SB_KEY}`, "Content-Type":"application/json" },
+    body: JSON.stringify(args)
+  });
+  if(!r.ok){
+    const e = await r.json().catch(()=>({}));
+    const err = new Error(e.message || "Erreur réseau");
+    err.code = e.code; throw err;
+  }
+  return r.json();
+}
+
+async function load(){
+  const pass = localStorage.getItem(LS_PASS);
+  const from = fmt(new Date(Date.now() - 45*864e5));
+  const to = fmt(new Date(Date.now() + 120*864e5));
+  const data = await rpc("coach_get", { p_pass: pass, p_from: from, p_to: to });
+  state.plan = data.plan; state.checkins = data.checkins; state.loaded = true;
+}
+
+function login(msg){
+  $("#nav").classList.add("hidden");
+  app.innerHTML = `<div class="center"><h1>Coach</h1><p class="sub">Entre ton code d’accès.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Code d’accès" autocapitalize="none">
+    <button class="btn" id="go">Entrer</button>
+    <div class="err" id="err">${esc(msg||"")}</div></div>`;
+  const go = async () => {
+    const v = $("#pw").value.trim(); if(!v) return;
+    localStorage.setItem(LS_PASS, v);
+    $("#go").disabled = true;
+    try { await load(); start(); }
+    catch(e){ localStorage.removeItem(LS_PASS); login(e.code==="28000" ? "Code incorrect." : "Connexion impossible : " + e.message); }
+  };
+  $("#go").onclick = go;
+  $("#pw").onkeydown = e => { if(e.key==="Enter") go(); };
+}
+
+const planOf = d => state.plan.find(p => p.day === d);
+const checkOf = d => state.checkins.find(c => c.day === d);
+
+function longDate(s){ const d=parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+
+function scale(name, n, from, labels, cls=""){
+  const vals = []; for(let i=from;i<=n;i++) vals.push(i);
+  return `<div class="scale ${cls}" data-q="${name}" style="grid-template-columns:repeat(${vals.length},1fr)">${vals.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join("")}</div>
+  <div class="row" style="margin-top:6px;color:var(--mute);font-size:12px"><span>${labels[0]}</span><span style="text-align:right">${labels[1]}</span></div>`;
+}
+
+function dayView(d, withBack){
+  const p = planOf(d), c = checkOf(d) || {};
+  const isRest = p && p.kind === "rest";
+  let html = "";
+  if(withBack) html += `<button class="btn ghost" id="back" style="margin:0 0 14px">← Planning</button>`;
+  html += `<h1>${d===todayStr()?"Aujourd’hui":esc(longDate(d))}</h1><p class="sub">${esc(longDate(d))}</p>`;
+  if(!p){
+    html += `<div class="card"><b>Rien de prévu ce jour-là.</b><p class="details">Demande à ton coach d’ajouter une séance.</p></div>`;
+  } else {
+    const stats = [];
+    if(p.km) stats.push(`<div class="stat"><b>${p.km} km</b><span>distance</span></div>`);
+    if(p.duration_min) stats.push(`<div class="stat"><b>${p.duration_min>=60?Math.floor(p.duration_min/60)+" h "+pad(p.duration_min%60):p.duration_min+" min"}</b><span>durée</span></div>`);
+    if(p.hr_cap) stats.push(`<div class="stat"><b>&lt; ${p.hr_cap}</b><span>bpm max</span></div>`);
+    html += `<div class="card"><span class="badge ${esc(p.kind)}">${esc(KIND[p.kind]||"Séance")}</span>
+      <div class="title">${esc(p.title)}</div>
+      ${stats.length?`<div class="stats">${stats.join("")}</div>`:""}
+      ${p.details?`<p class="details">${esc(p.details)}</p>`:""}
+      ${p.coach_note?`<div class="note"><small>Mot du coach</small>${esc(p.coach_note)}</div>`:""}</div>`;
+  }
+  html += `<h2>Ton retour</h2><form class="card" id="form">
+    <div class="q"><label>Ressenti global <em>1 = dur · 5 = top</em></label>${scale("feeling",5,1,["Difficile","Excellent"])}</div>
+    <div class="q"><label>Douleur <em>0 = aucune</em></label>${scale("pain",10,0,["Aucune","Très forte"],"pain")}
+      <select id="pain_zone" style="margin-top:10px"><option value="">Zone : aucune</option><option>Genou gauche (sous la rotule, intérieur)</option><option>Genou droit</option><option>Tendon d’Achille / mollet</option><option>Hanche / dos</option><option>Autre</option></select></div>
+    <div class="q"><label>Jambes <em>1 = lourdes · 5 = légères</em></label>${scale("legs",5,1,["Lourdes","Légères"])}</div>
+    <div class="q"><label>Motivation <em>1 = zéro · 5 = à fond</em></label>${scale("motivation",5,1,["Faible","Au max"])}</div>
+    <div class="q row"><div><label>Distance (km)</label><input type="number" inputmode="decimal" step="0.01" id="km" placeholder="${p&&p.km?p.km:""}"></div>
+      <div><label>FC moy. (bpm)</label><input type="number" inputmode="numeric" id="avg_hr"></div></div>
+    <div class="q"><label>Un mot pour ton coach</label><textarea id="comment" placeholder="Sensations, genou, moral, météo, ce que tu veux…"></textarea></div>
+    <div class="err hidden" id="ferr"></div>
+    <button class="btn" type="submit" id="save">${c.day?"Mettre à jour mon retour":"Envoyer mon retour"}</button>
+    ${p && !isRest ? `<button class="btn ghost" type="button" id="skip">Je saute cette séance</button>` : ""}
+  </form>`;
+  app.innerHTML = html;
+  if(withBack) $("#back").onclick = () => { state.day = null; render(); };
+
+  const vals = { feeling:c.feeling ?? null, pain:c.pain ?? null, legs:c.legs ?? null, motivation:c.motivation ?? null };
+  document.querySelectorAll(".scale").forEach(sc => {
+    const q = sc.dataset.q;
+    const paint = () => sc.querySelectorAll("button").forEach(b => b.classList.toggle("on", vals[q] === +b.dataset.v));
+    sc.onclick = e => { const b = e.target.closest("button"); if(!b) return; vals[q] = +b.dataset.v; paint(); };
+    paint();
+  });
+  if(c.pain_zone) $("#pain_zone").value = c.pain_zone;
+  if(c.km != null) $("#km").value = c.km;
+  if(c.avg_hr != null) $("#avg_hr").value = c.avg_hr;
+  if(c.comment) $("#comment").value = c.comment;
+
+  const submit = async (status) => {
+    const ferr = $("#ferr"); ferr.classList.add("hidden");
+    if(status!=="skipped" && (vals.feeling==null || vals.pain==null || vals.legs==null || vals.motivation==null)){
+      ferr.textContent = "Réponds aux 4 questions (ressenti, douleur, jambes, motivation)."; ferr.classList.remove("hidden"); return;
+    }
+    const payload = { feeling:vals.feeling, pain:vals.pain, legs:vals.legs, motivation:vals.motivation,
+      pain_zone:$("#pain_zone").value, km:$("#km").value, avg_hr:$("#avg_hr").value, comment:$("#comment").value, status };
+    $("#save").disabled = true;
+    try{
+      await rpc("coach_save_checkin", { p_pass: localStorage.getItem(LS_PASS), p_day: d, p: payload });
+      await load(); toast(status==="skipped" ? "Séance sautée, noté." : "Retour envoyé ✓");
+      if(withBack) state.day = null; render();
+    }catch(e){ ferr.textContent = "Échec de l’envoi : " + e.message; ferr.classList.remove("hidden"); $("#save").disabled = false; }
+  };
+  $("#form").onsubmit = e => { e.preventDefault(); submit(isRest ? "done" : "done"); };
+  const sk = $("#skip");
+  if(sk) sk.onclick = () => {
+    if(vals.feeling==null) vals.feeling=3; if(vals.pain==null) vals.pain=0; if(vals.legs==null) vals.legs=3; if(vals.motivation==null) vals.motivation=3;
+    submit("skipped");
+  };
+}
+
+function weekView(){
+  const t = todayStr();
+  const days = state.plan.filter(p => p.day >= fmt(new Date(Date.now()-7*864e5))).slice(0, 40);
+  let html = `<h1>Planning</h1><p class="sub">Les prochains jours, mis à jour par ton coach.</p><div class="card" style="padding:0">`;
+  if(!days.length) html += `<div style="padding:18px">Aucune séance programmée.</div>`;
+  for(const p of days){
+    const d = parse(p.day), c = checkOf(p.day);
+    const st = p.status==="done" ? "done" : p.status==="skipped" ? "skipped" : "planned";
+    const label = st==="done" ? "Fait" : st==="skipped" ? "Sautée" : (p.day < t ? "À remplir" : "Prévu");
+    const sub = [p.km ? p.km+" km" : null, p.duration_min ? (p.duration_min>=60?Math.floor(p.duration_min/60)+" h "+pad(p.duration_min%60):p.duration_min+" min") : null].filter(Boolean).join(" · ");
+    html += `<div class="day ${p.day===t?"today":""}" data-day="${p.day}">
+      <div class="d"><b>${d.getDate()}</b><span>${DAYS_S[d.getDay()]}</span></div>
+      <div class="t"><b>${esc(p.title)}</b><small>${esc(sub || KIND[p.kind] || "")}</small></div>
+      <span class="chip ${st}">${label}</span></div>`;
+  }
+  html += `</div>`;
+  const recent = state.checkins.slice(-7).reverse();
+  if(recent.length){
+    html += `<h2>Derniers retours</h2>`;
+    for(const c of recent){
+      html += `<div class="card"><b>${esc(longDate(c.day))}</b><div class="stat-line">
+        <span class="pill">Ressenti ${c.feeling}/5</span>
+        <span class="pill ${c.pain>=3?"alert":""}">Douleur ${c.pain}/10</span>
+        <span class="pill">Jambes ${c.legs}/5</span>
+        <span class="pill">Motivation ${c.motivation}/5</span>
+        ${c.km?`<span class="pill">${c.km} km</span>`:""}${c.avg_hr?`<span class="pill">${c.avg_hr} bpm</span>`:""}</div>
+        ${c.comment?`<p class="details" style="margin:10px 0 0">${esc(c.comment)}</p>`:""}</div>`;
+    }
+  }
+  app.innerHTML = html;
+  document.querySelectorAll(".day").forEach(el => el.onclick = () => { state.day = el.dataset.day; render(); });
+}
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab));
+  if(state.day) return dayView(state.day, true);
+  if(state.tab === "today") return dayView(todayStr(), false);
+  weekView();
+}
+
+function start(){
+  $("#nav").classList.remove("hidden");
+  render();
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.day = null; render(); window.scrollTo(0,0); });
+
+document.addEventListener("visibilitychange", async () => {
+  if(document.visibilityState === "visible" && state.loaded && !document.activeElement.matches("input,textarea,select")){
+    try { await load(); if(!state.day && !document.querySelector("#form [data-q].touched")) render(); } catch(e){}
+  }
+});
+
+(async function init(){
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(!localStorage.getItem(LS_PASS)) return login();
+  try { await load(); start(); }
+  catch(e){ if(e.code==="28000"){ localStorage.removeItem(LS_PASS); login("Code incorrect."); } else { app.innerHTML = `<div class="center"><h1>Coach</h1><p class="sub">Connexion impossible.</p><button class="btn" onclick="location.reload()">Réessayer</button></div>`; } }
+})();
+</script>
+</body>
+</html>
