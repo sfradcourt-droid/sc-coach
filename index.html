@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#f1f3f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach">
@@ -15,7 +15,7 @@
 <title>Coach — Simon</title>
 <style>
 :root{
-  --bg:#f6f4ef; --card:#fff; --ink:#1b1b18; --mute:#74716a; --line:#e6e2d9;
+  --bg:#f1f3f5; --card:#fff; --ink:#1b1b18; --mute:#74716a; --line:#dfe3e8;
   --acc:#e4572e; --acc-ink:#fff; --ok:#2e7d4f; --warn:#c7881a; --bad:#c23b3b;
   --r:18px;
 }
@@ -27,7 +27,7 @@ h1{font-size:28px;letter-spacing:-.02em;margin:8px 0 2px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 4px 10px;font-weight:600}
 .sub{color:var(--mute);margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#eee9de;color:var(--mute)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e6e9ed;color:var(--mute)}
 .badge.long,.badge.race{background:#fde6dd;color:var(--acc)}
 .badge.rest{background:#e4f0e8;color:var(--ok)}
 .title{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:10px 0 12px}
@@ -64,11 +64,11 @@ textarea{min-height:84px;resize:vertical}
 .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
 .chip.done{background:#e4f0e8;color:var(--ok)}
 .chip.skipped{background:#f3e3e3;color:var(--bad)}
-.chip.planned{background:#eee9de;color:var(--mute)}
+.chip.planned{background:#e6e9ed;color:var(--mute)}
 .stat-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pill{background:var(--bg);border-radius:99px;padding:4px 10px;font-size:13px}
 .pill.alert{background:#fde6dd;color:var(--acc);font-weight:700}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:8px;justify-content:center}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(241,243,245,.94);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:8px;justify-content:center}
 nav button{flex:1;max-width:240px;border:0;background:none;padding:10px;border-radius:12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
 nav button.on{background:var(--ink);color:#fff}
 .err{color:var(--bad);margin-top:10px;font-weight:600}
