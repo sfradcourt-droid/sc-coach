@@ -182,8 +182,6 @@ function dayView(d, withBack){
       <select id="pain_zone" style="margin-top:10px"><option value="">Zone : aucune</option><option>Genou gauche (sous la rotule, intérieur)</option><option>Genou droit</option><option>Tendon d’Achille / mollet</option><option>Hanche / dos</option><option>Autre</option></select></div>
     <div class="q"><label>Jambes <em>1 = lourdes · 5 = légères</em></label>${scale("legs",5,1,["Lourdes","Légères"])}</div>
     <div class="q"><label>Motivation <em>1 = zéro · 5 = à fond</em></label>${scale("motivation",5,1,["Faible","Au max"])}</div>
-    <div class="q row"><div><label>Distance (km)</label><input type="number" inputmode="decimal" step="0.01" id="km" placeholder="${p&&p.km?p.km:""}"></div>
-      <div><label>FC moy. (bpm)</label><input type="number" inputmode="numeric" id="avg_hr"></div></div>
     <div class="q"><label>Un mot pour ton coach</label><textarea id="comment" placeholder="Sensations, genou, moral, météo, ce que tu veux…"></textarea></div>
     <div class="err hidden" id="ferr"></div>
     <button class="btn" type="submit" id="save">${c.day?"Mettre à jour mon retour":"Envoyer mon retour"}</button>
@@ -200,8 +198,6 @@ function dayView(d, withBack){
     paint();
   });
   if(c.pain_zone) $("#pain_zone").value = c.pain_zone;
-  if(c.km != null) $("#km").value = c.km;
-  if(c.avg_hr != null) $("#avg_hr").value = c.avg_hr;
   if(c.comment) $("#comment").value = c.comment;
 
   const submit = async (status) => {
@@ -210,7 +206,7 @@ function dayView(d, withBack){
       ferr.textContent = "Réponds aux 4 questions (ressenti, douleur, jambes, motivation)."; ferr.classList.remove("hidden"); return;
     }
     const payload = { feeling:vals.feeling, pain:vals.pain, legs:vals.legs, motivation:vals.motivation,
-      pain_zone:$("#pain_zone").value, km:$("#km").value, avg_hr:$("#avg_hr").value, comment:$("#comment").value, status };
+      pain_zone:$("#pain_zone").value, km:"", avg_hr:"", comment:$("#comment").value, status };
     $("#save").disabled = true;
     try{
       await rpc("coach_save_checkin", { p_pass: localStorage.getItem(LS_PASS), p_day: d, p: payload });
