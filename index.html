@@ -16,12 +16,14 @@
 <title>Coach — Simon</title>
 <style>
 :root{
-  --bg:#f1f3f5; --card:#fff; --ink:#1b1b18; --mute:#74716a; --line:#dfe3e8;
-  --acc:#e4572e; --acc-ink:#fff; --ok:#2e7d4f; --warn:#c7881a; --bad:#c23b3b;
+  --bg:#f1f3f5; --card:#fff; --ink:#1b1b18; --mute:#625f58; --line:#dfe3e8;
+  --acc:#c9431b; --acc-ink:#fff; --ok:#2e7d4f; --warn:#c7881a; --bad:#c23b3b;
   --r:18px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#14151a; --card:#1e2027; --ink:#f2f2ee; --mute:#9a9a94; --line:#2c2f38; --acc:#ff7a4d; }
+  :root{ --bg:#14151a; --card:#1e2027; --ink:#f2f2ee; --mute:#9a9a94; --line:#2c2f38; --acc:#ff7a4d; --acc-ink:#14151a; }
+  .badge.long,.badge.race,.pill.alert{color:#ff9a78}
+  .tag.on,.scale.pain button.on{color:var(--acc-ink)}
   .badge{background:#2c2f38} .badge.long,.badge.race{background:#3a2419} .badge.rest{background:#1c2f24}
   .details,.note{color:#d8d8d2} .stat{background:var(--bg)}
   .day.today{background:#2a1f1a}
@@ -42,7 +44,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .sub{color:var(--mute);margin:0 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e6e9ed;color:var(--mute)}
-.badge.long,.badge.race{background:#fde6dd;color:var(--acc)}
+.badge.long,.badge.race{background:#fde6dd;color:#a8340f}
 .badge.rest{background:#e4f0e8;color:var(--ok)}
 .title{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:10px 0 12px}
 .stats{display:flex;gap:10px;margin:0 0 14px}
@@ -58,7 +60,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .scale{display:grid;gap:6px}
 .scale button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 0;font:inherit;font-weight:600;cursor:pointer}
 .scale button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.scale.pain button.on{background:var(--acc);border-color:var(--acc)}
+.scale.pain button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
 input[type=text],input[type=number],input[type=password],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
@@ -81,7 +83,7 @@ textarea{min-height:84px;resize:vertical}
 .chip.planned{background:#e6e9ed;color:var(--mute)}
 .stat-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pill{background:var(--bg);border-radius:99px;padding:4px 10px;font-size:13px}
-.pill.alert{background:#fde6dd;color:var(--acc);font-weight:700}
+.pill.alert{background:#fde6dd;color:#a8340f;font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(241,243,245,.94);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:8px;justify-content:center}
 nav button{flex:1;max-width:240px;border:0;background:none;padding:10px;border-radius:12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
 nav button.on{background:var(--ink);color:#fff}
@@ -96,7 +98,7 @@ nav button.on{background:var(--ink);color:#fff}
 .next small{color:var(--mute);display:block}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .tag{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.tag.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .week{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
 .week h2{margin:0}.week span{font-size:13px;color:var(--mute);font-weight:600}
 .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 4px 10px}
