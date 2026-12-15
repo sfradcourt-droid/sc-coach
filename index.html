@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1f3f5">
+<meta name="theme-color" content="#f1f3f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14151a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach">
@@ -18,6 +19,19 @@
   --bg:#f1f3f5; --card:#fff; --ink:#1b1b18; --mute:#74716a; --line:#dfe3e8;
   --acc:#e4572e; --acc-ink:#fff; --ok:#2e7d4f; --warn:#c7881a; --bad:#c23b3b;
   --r:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14151a; --card:#1e2027; --ink:#f2f2ee; --mute:#9a9a94; --line:#2c2f38; --acc:#ff7a4d; }
+  .badge{background:#2c2f38} .badge.long,.badge.race{background:#3a2419} .badge.rest{background:#1c2f24}
+  .details,.note{color:#d8d8d2} .stat{background:var(--bg)}
+  .day.today{background:#2a1f1a}
+  .chip.done{background:#1c2f24} .chip.skipped{background:#3a1f1f} .chip.planned{background:#2c2f38}
+  .pill.alert{background:#3a2419}
+  input[type=text],input[type=number],input[type=password],select,textarea{background:var(--card);color:var(--ink)}
+  nav{background:rgba(20,21,26,.94)}
+  .scale button.on{background:#f2f2ee;color:#14151a;border-color:#f2f2ee}
+  nav button.on{background:#f2f2ee;color:#14151a}
+  .toast{background:#f2f2ee;color:#14151a}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
@@ -74,6 +88,19 @@ nav button.on{background:var(--ink);color:#fff}
 .err{color:var(--bad);margin-top:10px;font-weight:600}
 .center{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
 .hidden{display:none}
+.goals{display:flex;gap:10px;margin:0 0 14px}
+.goal{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.goal b{display:block;font-size:22px;letter-spacing:-.02em;color:var(--acc)}
+.goal span{font-size:12px;color:var(--mute)}
+.next{display:flex;gap:12px;align-items:center;cursor:pointer}
+.next small{color:var(--mute);display:block}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.tag{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tag.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.week{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.week h2{margin:0}.week span{font-size:13px;color:var(--mute);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 4px 10px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -93,7 +120,7 @@ const LS_PASS = "coach_pass";
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
-let state = { plan: [], checkins: [], tab: "today", day: null, loaded: false };
+let state = { plan: [], checkins: [], tab: "today", day: null, loaded: false, dirty: false };
 
 const pad = n => String(n).padStart(2, "0");
 const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -149,6 +176,22 @@ function login(msg){
 const planOf = d => state.plan.find(p => p.day === d);
 const checkOf = d => state.checkins.find(c => c.day === d);
 
+const daysUntil = s => Math.round((parse(s) - parse(todayStr())) / 864e5);
+const TAGS = ["Courbatures","Fatigué","Bien dormi","Mal dormi","Froid","Pluie","Genou","Mollet","Faim"];
+const dur = m => m>=60 ? Math.floor(m/60)+" h "+pad(m%60) : m+" min";
+function monday(s){ const d=parse(s); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return fmt(d); }
+function goalsHtml(){
+  const g = [["2027-04-25","Marathon de Madrid"],["2027-05-29","MaXi-Race 100 km"]]
+    .map(([d,l]) => [daysUntil(d), l]).filter(([n]) => n >= 0)
+    .map(([n,l]) => `<div class="goal"><b>J-${n}</b><span>${l}</span></div>`).join("");
+  return g ? `<div class="goals">${g}</div>` : "";
+}
+function nextHtml(d){
+  const nd = fmt(new Date(parse(d).getTime() + 864e5 + 36e5)), n = planOf(nd);
+  if(!n) return "";
+  const sub = [n.km ? n.km+" km" : null, n.duration_min ? dur(n.duration_min) : null].filter(Boolean).join(" · ");
+  return `<h2>Demain</h2><div class="card next" data-go="${nd}"><div class="t"><b>${esc(n.title)}</b><small>${esc(sub || KIND[n.kind] || "")}</small></div><span class="badge ${esc(n.kind)}">${esc(KIND[n.kind]||"Séance")}</span></div>`;
+}
 function longDate(s){ const d=parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
 
 function scale(name, n, from, labels, cls=""){
@@ -163,12 +206,13 @@ function dayView(d, withBack){
   let html = "";
   if(withBack) html += `<button class="btn ghost" id="back" style="margin:0 0 14px">← Planning</button>`;
   html += `<h1>${d===todayStr()?"Aujourd’hui":esc(longDate(d))}</h1><p class="sub">${esc(longDate(d))}</p>`;
+  if(d===todayStr() && !withBack) html += goalsHtml();
   if(!p){
     html += `<div class="card"><b>Rien de prévu ce jour-là.</b><p class="details">Demande à ton coach d’ajouter une séance.</p></div>`;
   } else {
     const stats = [];
     if(p.km) stats.push(`<div class="stat"><b>${p.km} km</b><span>distance</span></div>`);
-    if(p.duration_min) stats.push(`<div class="stat"><b>${p.duration_min>=60?Math.floor(p.duration_min/60)+" h "+pad(p.duration_min%60):p.duration_min+" min"}</b><span>durée</span></div>`);
+    if(p.duration_min) stats.push(`<div class="stat"><b>${dur(p.duration_min)}</b><span>durée</span></div>`);
     if(p.hr_cap) stats.push(`<div class="stat"><b>&lt; ${p.hr_cap}</b><span>bpm max</span></div>`);
     html += `<div class="card"><span class="badge ${esc(p.kind)}">${esc(KIND[p.kind]||"Séance")}</span>
       <div class="title">${esc(p.title)}</div>
@@ -182,23 +226,35 @@ function dayView(d, withBack){
       <select id="pain_zone" style="margin-top:10px"><option value="">Zone : aucune</option><option>Genou gauche (sous la rotule, intérieur)</option><option>Genou droit</option><option>Tendon d’Achille / mollet</option><option>Hanche / dos</option><option>Autre</option></select></div>
     <div class="q"><label>Jambes <em>1 = lourdes · 5 = légères</em></label>${scale("legs",5,1,["Lourdes","Légères"])}</div>
     <div class="q"><label>Motivation <em>1 = zéro · 5 = à fond</em></label>${scale("motivation",5,1,["Faible","Au max"])}</div>
-    <div class="q"><label>Un mot pour ton coach</label><textarea id="comment" placeholder="Sensations, genou, moral, météo, ce que tu veux…"></textarea></div>
+    <div class="q"><label>Un mot pour ton coach</label><div class="tags">${TAGS.map(t=>`<button type="button" class="tag" data-t="${t}">${t}</button>`).join("")}</div><textarea id="comment" placeholder="Sensations, genou, moral, météo, ce que tu veux…"></textarea></div>
     <div class="err hidden" id="ferr"></div>
     <button class="btn" type="submit" id="save">${c.day?"Mettre à jour mon retour":"Envoyer mon retour"}</button>
     ${p && !isRest ? `<button class="btn ghost" type="button" id="skip">Je saute cette séance</button>` : ""}
   </form>`;
+  if(!withBack) html += nextHtml(d);
   app.innerHTML = html;
+  state.dirty = false;
+  const nx = document.querySelector(".next"); if(nx) nx.onclick = () => { state.day = nx.dataset.go; render(); window.scrollTo(0,0); };
+  document.querySelectorAll(".tag").forEach(b => b.onclick = () => {
+    const ta = $("#comment"), t = b.dataset.t;
+    if(ta.value.includes(t)) ta.value = ta.value.replace(new RegExp("(, )?"+t),"").replace(/^, /,"").trim();
+    else ta.value = (ta.value.trim() ? ta.value.trim().replace(/[.,]$/,"") + ", " : "") + t;
+    b.classList.toggle("on", ta.value.includes(t)); state.dirty = true;
+  });
+  document.querySelectorAll(".tag").forEach(b => b.classList.toggle("on", (c.comment||"").includes(b.dataset.t)));
   if(withBack) $("#back").onclick = () => { state.day = null; render(); };
 
   const vals = { feeling:c.feeling ?? null, pain:c.pain ?? null, legs:c.legs ?? null, motivation:c.motivation ?? null };
   document.querySelectorAll(".scale").forEach(sc => {
     const q = sc.dataset.q;
     const paint = () => sc.querySelectorAll("button").forEach(b => b.classList.toggle("on", vals[q] === +b.dataset.v));
-    sc.onclick = e => { const b = e.target.closest("button"); if(!b) return; vals[q] = +b.dataset.v; paint(); };
+    sc.onclick = e => { const b = e.target.closest("button"); if(!b) return; vals[q] = +b.dataset.v; state.dirty = true; paint(); };
     paint();
   });
   if(c.pain_zone) $("#pain_zone").value = c.pain_zone;
   if(c.comment) $("#comment").value = c.comment;
+  $("#comment").oninput = () => { state.dirty = true; };
+  $("#pain_zone").onchange = () => { state.dirty = true; };
 
   const submit = async (status) => {
     const ferr = $("#ferr"); ferr.classList.add("hidden");
@@ -214,7 +270,7 @@ function dayView(d, withBack){
       if(withBack) state.day = null; render();
     }catch(e){ ferr.textContent = "Échec de l’envoi : " + e.message; ferr.classList.remove("hidden"); $("#save").disabled = false; }
   };
-  $("#form").onsubmit = e => { e.preventDefault(); submit(isRest ? "done" : "done"); };
+  $("#form").onsubmit = e => { e.preventDefault(); submit("done"); };
   const sk = $("#skip");
   if(sk) sk.onclick = () => {
     if(vals.feeling==null) vals.feeling=3; if(vals.pain==null) vals.pain=0; if(vals.legs==null) vals.legs=3; if(vals.motivation==null) vals.motivation=3;
@@ -223,21 +279,29 @@ function dayView(d, withBack){
 }
 
 function weekView(){
-  const t = todayStr();
-  const days = state.plan.filter(p => p.day >= fmt(new Date(Date.now()-7*864e5))).slice(0, 40);
-  let html = `<h1>Planning</h1><p class="sub">Les prochains jours, mis à jour par ton coach.</p><div class="card" style="padding:0">`;
-  if(!days.length) html += `<div style="padding:18px">Aucune séance programmée.</div>`;
-  for(const p of days){
-    const d = parse(p.day), c = checkOf(p.day);
-    const st = p.status==="done" ? "done" : p.status==="skipped" ? "skipped" : "planned";
-    const label = st==="done" ? "Fait" : st==="skipped" ? "Sautée" : (p.day < t ? "À remplir" : "Prévu");
-    const sub = [p.km ? p.km+" km" : null, p.duration_min ? (p.duration_min>=60?Math.floor(p.duration_min/60)+" h "+pad(p.duration_min%60):p.duration_min+" min") : null].filter(Boolean).join(" · ");
-    html += `<div class="day ${p.day===t?"today":""}" data-day="${p.day}">
-      <div class="d"><b>${d.getDate()}</b><span>${DAYS_S[d.getDay()]}</span></div>
-      <div class="t"><b>${esc(p.title)}</b><small>${esc(sub || KIND[p.kind] || "")}</small></div>
-      <span class="chip ${st}">${label}</span></div>`;
+  const t = todayStr(), cur = monday(t);
+  const days = state.plan.filter(p => p.day >= fmt(new Date(Date.now()-7*864e5)));
+  const weeks = {};
+  for(const p of days) (weeks[monday(p.day)] ||= []).push(p);
+  let html = `<h1>Planning</h1><p class="sub">Les prochaines semaines, mises à jour par ton coach.</p>`;
+  if(!days.length) html += `<div class="card">Aucune séance programmée.</div>`;
+  for(const w of Object.keys(weeks).sort()){
+    const ps = weeks[w], km = ps.reduce((a,p)=>a+(+p.km||0),0), done = ps.filter(p=>p.status==="done").length;
+    const wd = parse(w), label = w===cur ? "Cette semaine" : `Semaine du ${wd.getDate()} ${MONTHS[wd.getMonth()]}`;
+    html += `<div class="week"><h2>${label}</h2><span>${Math.round(km)} km · ${done}/${ps.length} faites</span></div>
+      <div class="bar"><i style="width:${Math.round(100*done/ps.length)}%"></i></div><div class="card" style="padding:0">`;
+    for(const p of ps){
+      const d = parse(p.day);
+      const st = p.status==="done" ? "done" : p.status==="skipped" ? "skipped" : "planned";
+      const label2 = st==="done" ? "Fait" : st==="skipped" ? "Sautée" : (p.day < t ? "À remplir" : "Prévu");
+      const sub = [p.km ? p.km+" km" : null, p.duration_min ? dur(p.duration_min) : null].filter(Boolean).join(" · ");
+      html += `<div class="day ${p.day===t?"today":""}" data-day="${p.day}">
+        <div class="d"><b>${d.getDate()}</b><span>${DAYS_S[d.getDay()]}</span></div>
+        <div class="t"><b>${esc(p.title)}</b><small>${esc(sub || KIND[p.kind] || "")}</small></div>
+        <span class="chip ${st}">${label2}</span></div>`;
+    }
+    html += `</div>`;
   }
-  html += `</div>`;
   const recent = state.checkins.slice(-7).reverse();
   if(recent.length){
     html += `<h2>Derniers retours</h2>`;
@@ -252,7 +316,7 @@ function weekView(){
     }
   }
   app.innerHTML = html;
-  document.querySelectorAll(".day").forEach(el => el.onclick = () => { state.day = el.dataset.day; render(); });
+  document.querySelectorAll(".day").forEach(el => el.onclick = () => { state.day = el.dataset.day; render(); window.scrollTo(0,0); });
 }
 
 function render(){
@@ -271,7 +335,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => { state.t
 
 document.addEventListener("visibilitychange", async () => {
   if(document.visibilityState === "visible" && state.loaded && !document.activeElement.matches("input,textarea,select")){
-    try { await load(); if(!state.day && !document.querySelector("#form [data-q].touched")) render(); } catch(e){}
+    try { await load(); if(!state.dirty) render(); } catch(e){}
   }
 });
 
