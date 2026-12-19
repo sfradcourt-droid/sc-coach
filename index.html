@@ -196,7 +196,7 @@ const TAGS = ["Courbatures","Fatigué","Bien dormi","Mal dormi","Froid","Pluie",
 const dur = m => m>=60 ? Math.floor(m/60)+" h "+pad(m%60) : m+" min";
 function monday(s){ const d=parse(s); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return fmt(d); }
 function goalsHtml(){
-  const g = [["2027-04-05","Semi de Madrid"],["2027-05-29","MaXi-Race 100 km"]]
+  const g = [["2027-04-04","Semi de Madrid"],["2027-05-29","MaXi-Race 100 km"]]
     .map(([d,l]) => [daysUntil(d), l]).filter(([n]) => n >= 0)
     .map(([n,l]) => `<div class="goal"><b>J-${n}</b><span>${l}</span></div>`).join("");
   return g ? `<div class="goals">${g}</div>` : "";
