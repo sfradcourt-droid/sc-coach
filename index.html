@@ -88,6 +88,8 @@ nav button.on{background:var(--ink);color:#fff}
 .week h2{margin:0}.week span{font-size:13px;color:var(--mute);font-weight:600}
 .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 4px 10px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.shoe{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+.shoe small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .actual{background:#e4f0e8;color:#1f5c38;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .actual small{display:block;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
 .bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin:8px 0 4px}
@@ -233,6 +235,7 @@ function dayView(d, withBack){
       <div class="title">${esc(p.title)}</div>
       ${stats.length?`<div class="stats">${stats.join("")}</div>`:""}
       ${p.details?`<p class="details">${esc(p.details)}</p>`:""}
+      ${p.shoe?`<div class="shoe"><small>Chaussures</small>${esc(p.shoe)}</div>`:""}
       ${p.actual?`<div class="actual"><small>Réalisé (Strava)</small>${esc(p.actual)}</div>`:""}
       ${p.coach_note?`<div class="note"><small>Mot du coach</small>${esc(p.coach_note)}</div>`:""}</div>`;
   }
@@ -310,7 +313,7 @@ function weekView(){
       const d = parse(p.day);
       const st = p.status==="done" ? "done" : p.status==="skipped" ? "skipped" : "planned";
       const label2 = st==="done" ? "Fait" : st==="skipped" ? "Sautée" : (p.day < t ? "À remplir" : "Prévu");
-      const sub = [p.km ? p.km+" km" : null, p.duration_min ? dur(p.duration_min) : null].filter(Boolean).join(" · ");
+      const sub = [p.km ? p.km+" km" : null, p.duration_min ? dur(p.duration_min) : null, p.shoe ? "👟 "+p.shoe : null].filter(Boolean).join(" · ");
       html += `<div class="day ${p.day===t?"today":""}" data-day="${p.day}">
         <div class="d"><b>${d.getDate()}</b><span>${DAYS_S[d.getDay()]}</span></div>
         <div class="t"><b>${esc(p.title)}</b><small>${esc(sub || KIND[p.kind] || "")}</small></div>
